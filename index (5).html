@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Check-in Panitia ASCE 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b3a5b;--mut:#5b7c94;--sky:#38b6ff;--sky2:#e6f5ff;--coral:#ff7a59;--sun:#ffc83d;--mint:#2ed3a3;--vio:#7c6cff;--line:#d3e8f6}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(circle at 100% 0,#ffc83d66 0,transparent 320px),radial-gradient(circle at 0 260px,#7c6cff33 0,transparent 300px),linear-gradient(180deg,#d6efff 0,#f2faff 420px,#fff 100%) no-repeat}
+input,button{position:relative;z-index:1;pointer-events:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px max(20px,calc((100% - 960px)/2))}
+.logo{font-weight:800;font-size:20px;display:flex;gap:8px;align-items:center}
+.logo i{width:14px;height:14px;border-radius:4px;background:conic-gradient(var(--sky),var(--vio),var(--coral),var(--sun),var(--sky))}
+main{max-width:960px;margin:0 auto;padding:10px 20px 60px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:14px 0 8px;letter-spacing:-.03em}
+h2{margin:0 0 14px;font-size:20px}
+p.lead{color:var(--mut);max-width:520px;margin:0 0 22px;line-height:1.6}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 10px 30px #0b3a5b12}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font:inherit;color:var(--ink);background:#fbfeff;margin-bottom:14px}
+input:focus,button:focus-visible{outline:3px solid #38b6ff66;border-color:var(--sky)}
+button{border:0;border-radius:14px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--sky),var(--vio));box-shadow:0 8px 20px #7c6cff40}
+button.ghost{background:var(--sky2);color:var(--ink);box-shadow:none}
+button:disabled{opacity:.5;cursor:not-allowed}
+.err{background:#fff0ec;color:#b53a1c;padding:12px 14px;border-radius:12px;margin:12px 0;font-weight:600}
+#reader{width:100%;max-width:420px;border-radius:18px;overflow:hidden;margin-bottom:14px}
+.res{padding:18px;border-radius:18px;margin-top:14px;line-height:1.5;border:2px solid transparent}
+.res.found{background:var(--sky2);border-color:var(--sky)}
+.res.done{background:#e6fbf5;border-color:var(--mint)}
+.res.used{background:#fff8e1;border-color:var(--sun)}
+.res.bad{background:#fff0ec;border-color:var(--coral)}
+.res .nm{font-size:22px;font-weight:800}
+.chip{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:800;color:#fff;margin-bottom:8px}
+.chip.Reguler{background:var(--sky)}.chip.Festival{background:var(--coral)}.chip.x{background:var(--vio)}
+.stat{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.stat div{flex:1;min-width:140px;padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line);font-size:14px}
+.stat b{font-size:28px;display:block}
+.bar{height:8px;border-radius:8px;background:var(--sky2);margin-top:8px;overflow:hidden}.bar span{display:block;height:100%;background:var(--sky);border-radius:8px}
+ul{list-style:none;margin:0;padding:0}li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}li small{color:var(--mut);display:block}
+.hide{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="logo"><i></i>Check-in ASCE 2026</div><button class="ghost hide" id="out">Keluar</button></header>
+<main>
+<!-- LOGIN -->
+<section id="login">
+  <h1>Khusus panitia</h1>
+  <p class="lead">Masukkan nama dan password panitia untuk membuka scanner check-in.</p>
+  <div class="card" style="max-width:400px">
+    <label for="pt">Nama petugas</label><input id="pt" autocomplete="name">
+    <label for="pw">Password</label><input id="pw" type="password">
+    <button id="ok">Masuk</button><div id="lerr"></div>
+  </div>
+</section>
+
+<!-- PANEL -->
+<section id="panel" class="hide">
+  <h1>Scan tiket peserta</h1>
+  <div class="stat" id="stat"></div>
+  <div class="grid">
+    <div class="card">
+      <h2>Scanner</h2>
+      <div id="reader"></div>
+      <button id="cam">Nyalakan kamera</button>
+      <div style="margin-top:16px"><label for="man">Atau ketik kode tiket</label><input id="man" placeholder="Kode tiket"><button class="ghost" id="cek">Cek kode</button></div>
+      <div id="res" aria-live="polite"></div>
+    </div>
+    <div class="card"><h2>Check-in terbaru</h2><ul id="last"><li>Memuat…</li></ul></div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+/* ===== PENGATURAN: tempel URL Web App dari Apps Script (lihat panduan) ===== */
+const API_URL = "https://script.google.com/macros/s/AKfycbzAOdpoHo06ERSBIG74KjCXQKSjqTzE4vlXLlYYDnmeU9uFdzmBtmT29atd91l_AU5y5w/exec";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let auth = JSON.parse(sessionStorage.getItem("asce_auth") || "null");
+
+async function api(action, extra = {}) {
+  // text/plain menghindari preflight CORS pada Apps Script
+  const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action, password: auth?.pw, petugas: auth?.pt, ...extra }) });
+  return r.json();
+}
+
+/* ----- login: password diverifikasi oleh server (Apps Script) ----- */
+async function login() {
+  const pt = $("pt").value.trim(), pw = $("pw").value;
+  if (!pt || !pw) { $("lerr").innerHTML = '<div class="err">Isi nama petugas dan password.</div>'; return; }
+  if (API_URL.startsWith("PASTE_")) { $("lerr").innerHTML = '<div class="err">URL Web App belum diisi. Tempel URL dari Apps Script ke API_URL di index.html.</div>'; return; }
+  $("ok").disabled = true; $("lerr").innerHTML = "";
+  auth = { pt, pw };
+  try {
+    const r = await api("ping");
+    if (!r.ok) throw new Error(r.error);
+    sessionStorage.setItem("asce_auth", JSON.stringify(auth)); show();
+  } catch (e) { auth = null; $("lerr").innerHTML = `<div class="err">${esc(e.message || "Tidak bisa terhubung ke server.")}</div>`; }
+  $("ok").disabled = false;
+}
+$("ok").onclick = login; $("pw").onkeydown = e => e.key === "Enter" && login();
+$("out").onclick = () => { sessionStorage.removeItem("asce_auth"); location.reload(); };
+
+/* ----- panel ----- */
+let timer = null, sc = null, last = "";
+function show() {
+  $("login").classList.add("hide"); $("panel").classList.remove("hide"); $("out").classList.remove("hide");
+  refresh(); timer = setInterval(refresh, 5000); // sinkron ulang tiap 5 detik
+}
+async function refresh() {
+  try {
+    const s = await api("stats");
+    if (!s.ok) { if (/password/i.test(s.error)) $("out").click(); return; }
+    $("stat").innerHTML = `<div><b>${s.hadir}/${s.total}</b>Sudah check-in<div class="bar"><span style="width:${s.total ? s.hadir / s.total * 100 : 0}%"></span></div></div>` +
+      Object.entries(s.tipe).map(([k, v]) => `<div><b>${v.hadir}/${v.total}</b>${esc(k)}</div>`).join("");
+    $("last").innerHTML = s.terakhir.map(p => `<li><b>${esc(p.nama)}</b> · ${esc(p.tipe)}<small>${esc(p.waktu)} · ${esc(p.petugas)}</small></li>`).join("") || "<li>Belum ada yang check-in.</li>";
+  } catch (e) { /* jaringan putus sementara: coba lagi di putaran berikutnya */ }
+}
+const chip = t => `<span class="chip ${t === "Reguler" || t === "Festival" ? t : "x"}">${esc(t)}</span>`;
+const info = p => `${chip(p.tipe)}<div class="nm">${esc(p.nama)}</div>${esc(p.inst)}<br><small>${esc(p.email)} · ${esc(p.hp)} · ${esc(p.kode)}</small>`;
+
+async function verifikasi(raw) {
+  // QR boleh berisi "ASCE26|KODE|Nama|Tipe" atau kode polos; yang dicocokkan ke spreadsheet hanya kodenya
+  const kode = (raw.includes("|") ? raw.split("|")[1] : raw).trim();
+  if (!kode) return;
+  $("res").innerHTML = '<div class="res found">Mencocokkan dengan spreadsheet…</div>';
+  try {
+    const r = await api("lookup", { kode });
+    if (!r.ok) { $("res").innerHTML = `<div class="res bad"><b>Tiket tidak valid.</b><br>${esc(r.error)}</div>`; return; }
+    const p = r.peserta;
+    if (p.sudah) { $("res").innerHTML = `<div class="res used">${info(p)}<p><b>Sudah check-in</b> pada ${esc(p.waktu)} oleh ${esc(p.petugas || "-")}.</p></div>`; return; }
+    $("res").innerHTML = `<div class="res found">${info(p)}<p style="margin:12px 0 0"><button id="ci">Check-in sekarang</button></p></div>`;
+    $("ci").onclick = async () => {
+      $("ci").disabled = true;
+      try {
+        const c = await api("checkin", { kode: p.kode });
+        if (!c.ok) throw new Error(c.error);
+        $("res").innerHTML = c.sudahSebelumnya
+          ? `<div class="res used">${info(c.peserta)}<p><b>Baru saja di-check-in</b> oleh ${esc(c.peserta.petugas || "petugas lain")}.</p></div>`
+          : `<div class="res done">${info(c.peserta)}<p><b>Check-in berhasil.</b> Status di spreadsheet sudah diperbarui.</p></div>`;
+        refresh();
+      } catch (e) { $("res").innerHTML = `<div class="err">${esc(e.message || "Gagal menyimpan. Coba lagi.")}</div>`; }
+    };
+  } catch (e) { $("res").innerHTML = '<div class="err">Tidak bisa terhubung ke spreadsheet. Periksa internet lalu scan ulang.</div>'; }
+}
+$("cek").onclick = () => verifikasi($("man").value);
+$("man").onkeydown = e => e.key === "Enter" && verifikasi($("man").value);
+$("cam").onclick = async () => {
+  if (sc) return;
+  sc = new Html5Qrcode("reader");
+  try { await sc.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, t => { if (t !== last) { last = t; verifikasi(t); setTimeout(() => last = "", 3000); } }); }
+  catch (e) { sc = null; $("res").innerHTML = '<div class="err">Kamera tidak bisa dibuka. Izinkan akses kamera dan buka lewat HTTPS.</div>'; }
+};
+if (auth) show();
+</script>
+</body>
+</html>
